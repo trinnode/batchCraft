@@ -254,9 +254,9 @@ export default function Home() {
             <div>
               <div className="font-semibold text-slate-900 dark:text-white">Resources</div>
               <ul className="mt-3 space-y-2 text-sm text-slate-600 dark:text-slate-400">
-                <li><span className="cursor-default">Documentation</span></li>
-                <li><span className="cursor-default">Privacy policy</span></li>
-                <li><span className="cursor-default">Terms of use</span></li>
+                <li><Link href="/docs" className="transition-colors hover:text-indigo-600 dark:hover:text-indigo-400">Documentation</Link></li>
+                <li><Link href="/privacy" className="transition-colors hover:text-indigo-600 dark:hover:text-indigo-400">Privacy policy</Link></li>
+                <li><Link href="/terms" className="transition-colors hover:text-indigo-600 dark:hover:text-indigo-400">Terms of use</Link></li>
               </ul>
             </div>
             <div>
