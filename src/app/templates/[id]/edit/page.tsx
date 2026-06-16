@@ -50,8 +50,8 @@ export default function EditTemplatePage() {
 
   if (isLoading) {
     return (
-      <div className="flex items-center justify-center py-24">
-        <div className="h-8 w-8 animate-spin rounded-full border-4 border-slate-200 dark:border-slate-800 border-t-blue-600" />
+      <div className="flex items-center justify-center py-32">
+        <div className="h-8 w-8 animate-spin rounded-full border-4 border-slate-200 border-t-indigo-600 dark:border-slate-700 dark:border-t-indigo-400" />
       </div>
     )
   }
@@ -84,9 +84,9 @@ export default function EditTemplatePage() {
                   <div className="flex items-center justify-between">
                     <span className="font-medium text-slate-900 dark:text-white">{field.label}</span>
                     <span className={`rounded px-2 py-0.5 text-xs ${
-                      field.fieldType === "text" ? "bg-indigo-100 text-indigo-700" :
-                      field.fieldType === "image" ? "bg-green-100 text-green-700" :
-                      "bg-purple-100 text-purple-700"
+                      field.fieldType === "text" ? "bg-indigo-100 text-indigo-700 dark:bg-indigo-900/50 dark:text-indigo-300" :
+                      field.fieldType === "image" ? "bg-green-100 text-green-700 dark:bg-green-900/50 dark:text-green-300" :
+                      "bg-purple-100 text-purple-700 dark:bg-purple-900/50 dark:text-purple-300"
                     }`}>{field.fieldType}</span>
                   </div>
                   <p className="mt-1 text-xs text-slate-500 dark:text-slate-500">
@@ -100,7 +100,7 @@ export default function EditTemplatePage() {
           <div className="flex gap-3">
             <Link
               href={`/templates/${templateId}/generate`}
-              className="flex-1 rounded-lg bg-indigo-600 px-4 py-2 text-center text-sm font-semibold text-white hover:bg-indigo-500"
+              className="flex-1 rounded-lg bg-gradient-to-r from-indigo-600 to-violet-600 px-4 py-2 text-center text-sm font-semibold text-white shadow-sm transition-all hover:from-indigo-500 hover:to-violet-500"
             >
               Generate Flyers
             </Link>

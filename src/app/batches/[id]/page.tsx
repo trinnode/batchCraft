@@ -39,8 +39,8 @@ export default function BatchDetailPage() {
 
   if (isLoading) {
     return (
-      <div className="flex items-center justify-center py-24">
-        <div className="h-8 w-8 animate-spin rounded-full border-4 border-slate-200 dark:border-slate-800 border-t-blue-600" />
+      <div className="flex items-center justify-center py-32">
+        <div className="h-8 w-8 animate-spin rounded-full border-4 border-slate-200 border-t-indigo-600 dark:border-slate-700 dark:border-t-indigo-400" />
       </div>
     )
   }
@@ -56,21 +56,26 @@ export default function BatchDetailPage() {
     <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
       <div className="mb-8">
         <h1 className="text-2xl font-bold text-slate-900 dark:text-white">Batch Results</h1>
-        <div className="mt-2 flex items-center gap-4 text-sm text-slate-600 dark:text-slate-400">
-          <span>Status: <span className={`font-medium ${
-            batch.status === "completed" ? "text-green-600" :
-            batch.status === "failed" ? "text-red-600" :
-            "text-indigo-600"
-          }`}>{batch.status}</span></span>
-          <span>{batch.completedCount} completed</span>
-          <span>{batch.failedCount} failed</span>
-          <span>{batch.totalCount} total</span>
+        <div className="mt-2 flex flex-wrap items-center gap-4 text-sm text-slate-600 dark:text-slate-400">
+          <span>Status:
+            <span className={`ml-1 inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium ${
+              batch.status === "completed"
+                ? "bg-green-100 text-green-700 dark:bg-green-900/50 dark:text-green-300"
+                : batch.status === "failed"
+                ? "bg-red-100 text-red-700 dark:bg-red-900/50 dark:text-red-300"
+                : batch.status === "processing"
+                ? "bg-indigo-100 text-indigo-700 dark:bg-indigo-900/50 dark:text-indigo-300"
+                : "bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-400"
+            }`}>{batch.status}</span>
+          </span>
+          <span><span className="font-medium text-slate-900 dark:text-white">{batch.completedCount}</span> completed</span>
+          <span><span className="font-medium text-slate-900 dark:text-white">{batch.failedCount}</span> failed</span>
+          <span><span className="font-medium text-slate-900 dark:text-white">{batch.totalCount}</span> total</span>
         </div>
         {batch.status === "completed" && completedFlyers.length > 0 && (
           <button
             onClick={async () => {
               const urls = completedFlyers.filter(f => f.imageUrl).map(f => f.imageUrl!)
-              // Download all via links
               for (const url of urls) {
                 const a = document.createElement("a")
                 a.href = url
@@ -78,8 +83,9 @@ export default function BatchDetailPage() {
                 a.click()
               }
             }}
-            className="mt-4 rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-500"
+            className="mt-4 inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition-all hover:from-indigo-500 hover:to-violet-500"
           >
+            <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" /></svg>
             Download All
           </button>
         )}

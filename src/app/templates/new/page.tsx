@@ -47,15 +47,12 @@ export default function NewTemplatePage() {
   const handleImageUpload = useCallback(async (e: ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0]
     if (!file) return
-
     setIsUploading(true)
     const formData = new FormData()
     formData.append("file", file)
     const res = await fetch("/api/upload", { method: "POST", body: formData })
     const data = await res.json()
-    if (data.url) {
-      setBaseImageUrl(data.url)
-    }
+    if (data.url) setBaseImageUrl(data.url)
     setIsUploading(false)
   }, [])
 
@@ -69,9 +66,9 @@ export default function NewTemplatePage() {
       input.onchange = (ev) => {
         const target = ev.target as HTMLInputElement
         if (target.files?.[0]) {
-          const formData = new FormData()
-          formData.append("file", target.files[0])
-          fetch("/api/upload", { method: "POST", body: formData })
+          const fd = new FormData()
+          fd.append("file", target.files[0])
+          fetch("/api/upload", { method: "POST", body: fd })
             .then(r => r.json())
             .then(d => { if (d.url) setBaseImageUrl(d.url) })
         }
@@ -80,76 +77,28 @@ export default function NewTemplatePage() {
     }
   }, [])
 
-  const addTextField = useCallback(() => {
+  const addField = useCallback((type: FieldOverlay["fieldType"]) => {
     fieldCounter++
-    const newField: FieldOverlay = {
+    const base: FieldOverlay = {
       id: `field-${fieldCounter}`,
-      label: `Field ${fieldCounter}`,
-      fieldType: "text",
+      label: type === "image" ? "Photo" : type === "badge" ? "Badge" : `Field ${fieldCounter}`,
+      fieldType: type,
       x: 50,
       y: 100 + fields.length * 60,
-      width: 300,
-      height: 50,
+      width: type === "image" ? 180 : type === "badge" ? 400 : 300,
+      height: type === "image" ? 180 : 50,
       fontFamily: "Inter",
-      fontSize: 48,
-      fontColor: "#000000",
-      fontWeight: "normal",
-      textAlign: "center",
-      autoFontSize: true,
-      minFontSize: 10,
-      isRounded: false,
-      orderIndex: fields.length,
-    }
-    setFields(prev => [...prev, newField])
-    setSelectedFieldId(newField.id)
-  }, [fields.length])
-
-  const addImageField = useCallback(() => {
-    fieldCounter++
-    const newField: FieldOverlay = {
-      id: `field-${fieldCounter}`,
-      label: "Photo",
-      fieldType: "image",
-      x: 300,
-      y: 200,
-      width: 200,
-      height: 200,
-      fontFamily: "Inter",
-      fontSize: 48,
-      fontColor: "#000000",
-      fontWeight: "normal",
-      textAlign: "center",
-      autoFontSize: true,
-      minFontSize: 10,
-      isRounded: true,
-      orderIndex: fields.length,
-    }
-    setFields(prev => [...prev, newField])
-    setSelectedFieldId(newField.id)
-  }, [fields.length])
-
-  const addBadgeField = useCallback(() => {
-    fieldCounter++
-    const newField: FieldOverlay = {
-      id: `field-${fieldCounter}`,
-      label: "Badge",
-      fieldType: "badge",
-      x: 200,
-      y: 50,
-      width: 400,
-      height: 60,
-      fontFamily: "Inter",
-      fontSize: 36,
-      fontColor: "#1a56db",
+      fontSize: type === "badge" ? 36 : 48,
+      fontColor: type === "badge" ? "#4f46e5" : "#000000",
       fontWeight: "bold",
       textAlign: "center",
       autoFontSize: true,
       minFontSize: 10,
-      isRounded: false,
+      isRounded: type === "image",
       orderIndex: fields.length,
     }
-    setFields(prev => [...prev, newField])
-    setSelectedFieldId(newField.id)
+    setFields(prev => [...prev, base])
+    setSelectedFieldId(base.id)
   }, [fields.length])
 
   const handleFieldMouseDown = useCallback((e: React.MouseEvent, fieldId: string) => {
@@ -165,16 +114,14 @@ export default function NewTemplatePage() {
     if (!isDragging || !selectedFieldId) return
     const rect = canvasRef.current?.getBoundingClientRect()
     if (!rect) return
-    const newX = Math.max(0, e.clientX - dragStart.x)
-    const newY = Math.max(0, e.clientY - dragStart.y)
+    const newX = Math.max(0, Math.min(canvasWidth - 30, e.clientX - dragStart.x - rect.left))
+    const newY = Math.max(0, Math.min(canvasHeight - 30, e.clientY - dragStart.y - rect.top))
     setFields(prev => prev.map(f =>
       f.id === selectedFieldId ? { ...f, x: newX, y: newY } : f
     ))
-  }, [isDragging, selectedFieldId, dragStart])
+  }, [isDragging, selectedFieldId, dragStart, canvasWidth, canvasHeight])
 
-  const handleCanvasMouseUp = useCallback(() => {
-    setIsDragging(false)
-  }, [])
+  const handleCanvasMouseUp = useCallback(() => setIsDragging(false), [])
 
   const updateField = useCallback((id: string, updates: Partial<FieldOverlay>) => {
     setFields(prev => prev.map(f => f.id === id ? { ...f, ...updates } : f))
@@ -182,8 +129,8 @@ export default function NewTemplatePage() {
 
   const deleteField = useCallback((id: string) => {
     setFields(prev => prev.filter(f => f.id !== id))
-    setSelectedFieldId(null)
-  }, [])
+    if (selectedFieldId === id) setSelectedFieldId(null)
+  }, [selectedFieldId])
 
   const saveTemplate = useCallback(async () => {
     if (!name.trim() || !baseImageUrl) return
@@ -192,18 +139,9 @@ export default function NewTemplatePage() {
       const res = await fetch("/api/templates", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          name,
-          description,
-          baseImageUrl,
-          canvasWidth,
-          canvasHeight,
-          statusBadgeText,
-          statusBadgeEnabled,
-        }),
+        body: JSON.stringify({ name, description, baseImageUrl, canvasWidth, canvasHeight, statusBadgeText, statusBadgeEnabled }),
       })
       const template = await res.json()
-
       for (const field of fields) {
         await fetch(`/api/templates/${template.id}/fields`, {
           method: "POST",
@@ -211,7 +149,6 @@ export default function NewTemplatePage() {
           body: JSON.stringify(field),
         })
       }
-
       router.push(`/templates/${template.id}/generate`)
     } catch (err) {
       console.error("Failed to save template:", err)
@@ -222,18 +159,29 @@ export default function NewTemplatePage() {
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
-      <div className="mb-8">
-        <h1 className="text-2xl font-bold text-slate-900 dark:text-white">Create New Template</h1>
-        <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">Upload your design and configure the dynamic fields.</p>
-      </div>
+      <h1 className="text-2xl font-bold text-slate-900 dark:text-white">Create New Template</h1>
+      <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">Upload your design and configure the dynamic fields.</p>
 
-      {/* Step indicator */}
-      <div className="mb-8 flex items-center gap-4 text-sm">
-        <button onClick={() => setStep("design")} className={`rounded-full px-4 py-2 ${step === "design" ? "bg-indigo-600 text-white" : "bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400"}`}>
+      <div className="mb-8 mt-6 flex items-center gap-4 text-sm">
+        <button
+          onClick={() => setStep("design")}
+          className={`rounded-full px-4 py-2 transition-colors ${
+            step === "design"
+              ? "bg-gradient-to-r from-indigo-600 to-violet-600 text-white"
+              : "bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-400"
+          }`}
+        >
           1. Upload Design
         </button>
-        <div className="h-px w-8 bg-slate-300" />
-        <button onClick={() => setStep("fields")} className={`rounded-full px-4 py-2 ${step === "fields" ? "bg-indigo-600 text-white" : "bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400"}`}>
+        <div className="h-px w-8 bg-slate-300 dark:bg-slate-700" />
+        <button
+          onClick={() => setStep("fields")}
+          className={`rounded-full px-4 py-2 transition-colors ${
+            step === "fields"
+              ? "bg-gradient-to-r from-indigo-600 to-violet-600 text-white"
+              : "bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-400"
+          }`}
+        >
           2. Configure Fields
         </button>
       </div>
@@ -242,40 +190,40 @@ export default function NewTemplatePage() {
         <div className="grid gap-8 lg:grid-cols-2">
           <div>
             <div className="mb-4">
-              <label className="block text-sm font-medium text-slate-700">Template Name</label>
+              <label className="block text-sm font-medium text-slate-700 dark:text-slate-300">Template Name</label>
               <input
                 type="text"
                 value={name}
                 onChange={e => setName(e.target.value)}
                 placeholder="e.g. CS Department Personality of the Day"
-                className="mt-1 block w-full rounded-lg border border-slate-300 dark:border-slate-700 px-3 py-2 text-sm shadow-sm dark:shadow-slate-900/50 focus:border-indigo-500 focus:outline-none"
+                className="mt-1 block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 shadow-sm placeholder-slate-400 focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 dark:border-slate-700 dark:bg-slate-800 dark:text-white dark:placeholder-slate-500"
               />
             </div>
             <div className="mb-4">
-              <label className="block text-sm font-medium text-slate-700">Description (optional)</label>
+              <label className="block text-sm font-medium text-slate-700 dark:text-slate-300">Description (optional)</label>
               <textarea
                 value={description}
                 onChange={e => setDescription(e.target.value)}
                 placeholder="Describe what this template is for"
                 rows={3}
-                className="mt-1 block w-full rounded-lg border border-slate-300 dark:border-slate-700 px-3 py-2 text-sm shadow-sm dark:shadow-slate-900/50 focus:border-indigo-500 focus:outline-none"
+                className="mt-1 block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 shadow-sm placeholder-slate-400 focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 dark:border-slate-700 dark:bg-slate-800 dark:text-white dark:placeholder-slate-500"
               />
             </div>
             <div className="mb-4">
-              <label className="block text-sm font-medium text-slate-700">Status Badge Text</label>
+              <label className="block text-sm font-medium text-slate-700 dark:text-slate-300">Status Badge Text</label>
               <div className="mt-1 flex items-center gap-3">
                 <input
                   type="text"
                   value={statusBadgeText}
                   onChange={e => setStatusBadgeText(e.target.value)}
-                  className="block flex-1 rounded-lg border border-slate-300 dark:border-slate-700 px-3 py-2 text-sm shadow-sm dark:shadow-slate-900/50 focus:border-indigo-500 focus:outline-none"
+                  className="block flex-1 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 shadow-sm placeholder-slate-400 focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 dark:border-slate-700 dark:bg-slate-800 dark:text-white dark:placeholder-slate-500"
                 />
                 <label className="flex items-center gap-2 text-sm text-slate-600 dark:text-slate-400">
                   <input
                     type="checkbox"
                     checked={statusBadgeEnabled}
                     onChange={e => setStatusBadgeEnabled(e.target.checked)}
-                    className="rounded border-slate-300 dark:border-slate-700"
+                    className="rounded border-slate-300 text-indigo-600 focus:ring-indigo-500 dark:border-slate-700 dark:bg-slate-800"
                   />
                   Enabled
                 </label>
@@ -283,21 +231,21 @@ export default function NewTemplatePage() {
             </div>
             <div className="grid grid-cols-2 gap-4">
               <div>
-                <label className="block text-sm font-medium text-slate-700">Canvas Width (px)</label>
+                <label className="block text-sm font-medium text-slate-700 dark:text-slate-300">Canvas Width (px)</label>
                 <input
                   type="number"
                   value={canvasWidth}
                   onChange={e => setCanvasWidth(Number(e.target.value))}
-                  className="mt-1 block w-full rounded-lg border border-slate-300 dark:border-slate-700 px-3 py-2 text-sm shadow-sm dark:shadow-slate-900/50 focus:border-indigo-500 focus:outline-none"
+                  className="mt-1 block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 dark:border-slate-700 dark:bg-slate-800 dark:text-white"
                 />
               </div>
               <div>
-                <label className="block text-sm font-medium text-slate-700">Canvas Height (px)</label>
+                <label className="block text-sm font-medium text-slate-700 dark:text-slate-300">Canvas Height (px)</label>
                 <input
                   type="number"
                   value={canvasHeight}
                   onChange={e => setCanvasHeight(Number(e.target.value))}
-                  className="mt-1 block w-full rounded-lg border border-slate-300 dark:border-slate-700 px-3 py-2 text-sm shadow-sm dark:shadow-slate-900/50 focus:border-indigo-500 focus:outline-none"
+                  className="mt-1 block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 dark:border-slate-700 dark:bg-slate-800 dark:text-white"
                 />
               </div>
             </div>
@@ -307,30 +255,29 @@ export default function NewTemplatePage() {
             <div
               onDragOver={e => e.preventDefault()}
               onDrop={handleDrop}
-              className="flex flex-col items-center justify-center rounded-lg border-2 border-dashed border-slate-300 dark:border-slate-700 dark:border-slate-700 bg-white dark:bg-slate-900 p-12 text-center"
+              className="flex flex-col items-center justify-center rounded-lg border-2 border-dashed border-slate-300 bg-white p-12 text-center dark:border-slate-700 dark:bg-slate-800/50"
             >
               {baseImageUrl ? (
                 <div className="relative w-full">
-                  <img
-                    src={baseImageUrl}
-                    alt="Design preview"
-                    className="mx-auto max-h-96 rounded-lg object-contain"
-                  />
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={baseImageUrl} alt="Design preview" className="mx-auto max-h-96 rounded-lg object-contain" />
                   <button
                     onClick={() => setBaseImageUrl("")}
-                    className="mt-4 text-sm text-red-600 hover:text-red-500"
+                    className="mt-4 text-sm font-medium text-red-600 transition-colors hover:text-red-500 dark:text-red-400"
                   >
                     Remove
                   </button>
                 </div>
               ) : (
                 <>
-                  <svg className="mx-auto h-12 w-12 text-slate-400" stroke="currentColor" fill="none" viewBox="0 0 48 48">
-                    <path d="M28 8H12a4 4 0 00-4 4v20m32-12v8m0 0v8a4 4 0 01-4 4H12a4 4 0 01-4-4v-4m32-4l-3.172-3.172a4 4 0 00-5.656 0L28 28M8 32l9.172-9.172a4 4 0 015.656 0L28 28m0 0l4 4m4-24h8m-4-4v8m-12 4h.02" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-                  </svg>
+                  <div className="rounded-full bg-gradient-to-br from-indigo-100 to-violet-100 p-4 dark:from-indigo-900/50 dark:to-violet-900/50">
+                    <svg className="h-8 w-8 text-indigo-600 dark:text-indigo-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M2.25 15.75l5.159-5.159a2.25 2.25 0 013.182 0l5.159 5.159m-1.5-1.5l1.409-1.41a2.25 2.25 0 013.182 0l2.909 2.91m-18 3.75h16.5a1.5 1.5 0 001.5-1.5V6a1.5 1.5 0 00-1.5-1.5H3.75A1.5 1.5 0 002.25 6v12a1.5 1.5 0 001.5 1.5zm10.5-11.25h.008v.008h-.008V8.25zm.375 0a.375.375 0 11-.75 0 .375.375 0 01.75 0z" />
+                    </svg>
+                  </div>
                   <p className="mt-4 text-sm text-slate-600 dark:text-slate-400">Drag and drop your design image here, or click to browse</p>
                   <p className="mt-1 text-xs text-slate-500 dark:text-slate-500">PNG or JPG recommended</p>
-                  <label className="mt-4 cursor-pointer rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-500">
+                  <label className="mt-6 cursor-pointer rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition-all hover:from-indigo-500 hover:to-violet-500">
                     {isUploading ? "Uploading..." : "Upload Design"}
                     <input type="file" accept="image/*" onChange={handleImageUpload} className="hidden" />
                   </label>
@@ -339,11 +286,11 @@ export default function NewTemplatePage() {
             </div>
           </div>
 
-          <div className="lg:col-span-2 flex justify-end">
+          <div className="flex justify-end lg:col-span-2">
             <button
               onClick={() => setStep("fields")}
               disabled={!baseImageUrl || !name.trim()}
-              className="rounded-lg bg-indigo-600 px-6 py-2 text-sm font-semibold text-white hover:bg-indigo-500 disabled:opacity-50"
+              className="rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 px-6 py-2.5 text-sm font-semibold text-white shadow-sm transition-all hover:from-indigo-500 hover:to-violet-500 disabled:opacity-50 disabled:hover:from-indigo-600 disabled:hover:to-violet-600"
             >
               Next: Configure Fields
             </button>
@@ -353,18 +300,17 @@ export default function NewTemplatePage() {
 
       {step === "fields" && (
         <div className="grid gap-8 lg:grid-cols-3">
-          {/* Field list + add buttons */}
           <div className="space-y-4 lg:col-span-1">
-            <div className="rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4">
+            <div className="rounded-lg border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900">
               <h3 className="font-semibold text-slate-900 dark:text-white">Fields</h3>
               <div className="mt-3 flex flex-wrap gap-2">
-                <button onClick={addTextField} className="rounded bg-indigo-100 px-3 py-1.5 text-sm text-indigo-700 hover:bg-indigo-200">
+                <button onClick={() => addField("text")} className="rounded-lg bg-indigo-100 px-3 py-1.5 text-sm font-medium text-indigo-700 transition-colors hover:bg-indigo-200 dark:bg-indigo-900/50 dark:text-indigo-300 dark:hover:bg-indigo-800/50">
                   + Text Field
                 </button>
-                <button onClick={addImageField} className="rounded bg-emerald-100 px-3 py-1.5 text-sm text-emerald-700 hover:bg-emerald-200">
+                <button onClick={() => addField("image")} className="rounded-lg bg-emerald-100 px-3 py-1.5 text-sm font-medium text-emerald-700 transition-colors hover:bg-emerald-200 dark:bg-emerald-900/50 dark:text-emerald-300 dark:hover:bg-emerald-800/50">
                   + Image Field
                 </button>
-                <button onClick={addBadgeField} className="rounded bg-violet-100 px-3 py-1.5 text-sm text-violet-700 hover:bg-violet-200">
+                <button onClick={() => addField("badge")} className="rounded-lg bg-violet-100 px-3 py-1.5 text-sm font-medium text-violet-700 transition-colors hover:bg-violet-200 dark:bg-violet-900/50 dark:text-violet-300 dark:hover:bg-violet-800/50">
                   + Badge
                 </button>
               </div>
@@ -373,24 +319,24 @@ export default function NewTemplatePage() {
                   <div
                     key={field.id}
                     onClick={() => setSelectedFieldId(field.id)}
-                    className={`cursor-pointer rounded-lg border p-3 text-sm ${
+                    className={`cursor-pointer rounded-lg border p-3 text-sm transition-colors ${
                       selectedFieldId === field.id
-                        ? "border-indigo-500 bg-indigo-50"
-                        : "border-slate-200 dark:border-slate-800 bg-white hover:bg-slate-50 dark:hover:bg-slate-800 dark:bg-slate-800/50"
+                        ? "border-indigo-500 bg-indigo-50 dark:border-indigo-600 dark:bg-indigo-900/20"
+                        : "border-slate-200 bg-white hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:hover:bg-slate-700"
                     }`}
                   >
                     <div className="flex items-center justify-between">
                       <span className="font-medium text-slate-900 dark:text-white">{field.label}</span>
-                      <span className={`rounded px-2 py-0.5 text-xs ${
-                        field.fieldType === "text" ? "bg-indigo-100 text-indigo-700" :
-                        field.fieldType === "image" ? "bg-emerald-100 text-emerald-700" :
-                        "bg-violet-100 text-violet-700"
+                      <span className={`rounded px-2 py-0.5 text-xs font-medium ${
+                        field.fieldType === "text" ? "bg-indigo-100 text-indigo-700 dark:bg-indigo-900/50 dark:text-indigo-300" :
+                        field.fieldType === "image" ? "bg-emerald-100 text-emerald-700 dark:bg-emerald-900/50 dark:text-emerald-300" :
+                        "bg-violet-100 text-violet-700 dark:bg-violet-900/50 dark:text-violet-300"
                       }`}>
                         {field.fieldType}
                       </span>
                     </div>
                     <p className="mt-1 text-xs text-slate-500 dark:text-slate-500">
-                      {field.x}, {field.y} — {field.width}×{field.height}
+                      ({field.x}, {field.y}) &mdash; {field.width}&times;{field.height}
                     </p>
                   </div>
                 ))}
@@ -400,118 +346,108 @@ export default function NewTemplatePage() {
               </div>
             </div>
 
-            {/* Selected field config */}
             {selectedField && (
-              <div className="rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4">
+              <div className="rounded-lg border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900">
                 <div className="flex items-center justify-between">
                   <h3 className="font-semibold text-slate-900 dark:text-white">Configure Field</h3>
-                  <button onClick={() => deleteField(selectedField.id)} className="text-sm text-red-600 hover:text-red-500">
+                  <button onClick={() => deleteField(selectedField.id)} className="text-sm font-medium text-red-600 transition-colors hover:text-red-500 dark:text-red-400">
                     Delete
                   </button>
                 </div>
                 <div className="mt-3 space-y-3">
                   <div>
-                    <label className="block text-xs font-medium text-slate-700">Label</label>
+                    <label className="block text-xs font-medium text-slate-700 dark:text-slate-300">Label</label>
                     <input
                       type="text"
                       value={selectedField.label}
                       onChange={e => updateField(selectedField.id, { label: e.target.value })}
-                      className="mt-1 block w-full rounded border border-slate-300 dark:border-slate-700 px-2 py-1.5 text-sm"
+                      className="mt-1 block w-full rounded border border-slate-300 bg-white px-2 py-1.5 text-sm text-slate-900 focus:border-indigo-500 focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-white"
                     />
                   </div>
                   <div className="grid grid-cols-2 gap-2">
-                    <div>
-                      <label className="block text-xs font-medium text-slate-700">X</label>
-                      <input type="number" value={selectedField.x} onChange={e => updateField(selectedField.id, { x: Number(e.target.value) })} className="mt-1 block w-full rounded border border-slate-300 dark:border-slate-700 px-2 py-1.5 text-sm" />
-                    </div>
-                    <div>
-                      <label className="block text-xs font-medium text-slate-700">Y</label>
-                      <input type="number" value={selectedField.y} onChange={e => updateField(selectedField.id, { y: Number(e.target.value) })} className="mt-1 block w-full rounded border border-slate-300 dark:border-slate-700 px-2 py-1.5 text-sm" />
-                    </div>
-                    <div>
-                      <label className="block text-xs font-medium text-slate-700">Width</label>
-                      <input type="number" value={selectedField.width} onChange={e => updateField(selectedField.id, { width: Number(e.target.value) })} className="mt-1 block w-full rounded border border-slate-300 dark:border-slate-700 px-2 py-1.5 text-sm" />
-                    </div>
-                    <div>
-                      <label className="block text-xs font-medium text-slate-700">Height</label>
-                      <input type="number" value={selectedField.height} onChange={e => updateField(selectedField.id, { height: Number(e.target.value) })} className="mt-1 block w-full rounded border border-slate-300 dark:border-slate-700 px-2 py-1.5 text-sm" />
-                    </div>
+                    {(["x", "y", "width", "height"] as const).map(prop => (
+                      <div key={prop}>
+                        <label className="block text-xs font-medium text-slate-700 dark:text-slate-300">{prop.toUpperCase()}</label>
+                        <input
+                          type="number"
+                          value={selectedField[prop]}
+                          onChange={e => updateField(selectedField.id, { [prop]: Number(e.target.value) })}
+                          className="mt-1 block w-full rounded border border-slate-300 bg-white px-2 py-1.5 text-sm text-slate-900 focus:border-indigo-500 focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-white"
+                        />
+                      </div>
+                    ))}
                   </div>
 
                   {selectedField.fieldType === "text" && (
                     <>
                       <div className="grid grid-cols-2 gap-2">
                         <div>
-                          <label className="block text-xs font-medium text-slate-700">Font Family</label>
+                          <label className="block text-xs font-medium text-slate-700 dark:text-slate-300">Font Family</label>
                           <input
                             type="text"
                             value={selectedField.fontFamily}
                             onChange={e => updateField(selectedField.id, { fontFamily: e.target.value })}
-                            className="mt-1 block w-full rounded border border-slate-300 dark:border-slate-700 px-2 py-1.5 text-sm"
+                            className="mt-1 block w-full rounded border border-slate-300 bg-white px-2 py-1.5 text-sm text-slate-900 focus:border-indigo-500 focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-white"
                           />
                         </div>
                         <div>
-                          <label className="block text-xs font-medium text-slate-700">Font Size (max)</label>
+                          <label className="block text-xs font-medium text-slate-700 dark:text-slate-300">Font Size</label>
                           <input
                             type="number"
                             value={selectedField.fontSize}
                             onChange={e => updateField(selectedField.id, { fontSize: Number(e.target.value) })}
-                            className="mt-1 block w-full rounded border border-slate-300 dark:border-slate-700 px-2 py-1.5 text-sm"
+                            className="mt-1 block w-full rounded border border-slate-300 bg-white px-2 py-1.5 text-sm text-slate-900 focus:border-indigo-500 focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-white"
                           />
                         </div>
                         <div>
-                          <label className="block text-xs font-medium text-slate-700">Font Color</label>
+                          <label className="block text-xs font-medium text-slate-700 dark:text-slate-300">Font Color</label>
                           <input
                             type="color"
                             value={selectedField.fontColor}
                             onChange={e => updateField(selectedField.id, { fontColor: e.target.value })}
-                            className="mt-1 block w-full rounded border border-slate-300 dark:border-slate-700 px-2 py-1.5 text-sm"
+                            className="mt-1 block w-full rounded border border-slate-300 bg-white px-1 py-1 dark:border-slate-700 dark:bg-slate-800"
                           />
                         </div>
                         <div>
-                          <label className="block text-xs font-medium text-slate-700">Font Weight</label>
+                          <label className="block text-xs font-medium text-slate-700 dark:text-slate-300">Font Weight</label>
                           <select
                             value={selectedField.fontWeight}
                             onChange={e => updateField(selectedField.id, { fontWeight: e.target.value })}
-                            className="mt-1 block w-full rounded border border-slate-300 dark:border-slate-700 px-2 py-1.5 text-sm"
+                            className="mt-1 block w-full rounded border border-slate-300 bg-white px-2 py-1.5 text-sm text-slate-900 focus:border-indigo-500 focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-white"
                           >
-                            <option value="normal">Normal</option>
-                            <option value="bold">Bold</option>
-                            <option value="100">Thin (100)</option>
-                            <option value="300">Light (300)</option>
-                            <option value="500">Medium (500)</option>
-                            <option value="700">Bold (700)</option>
-                            <option value="900">Black (900)</option>
+                            {["normal", "bold", "100", "300", "500", "700", "900"].map(w => (
+                              <option key={w} value={w}>{w}</option>
+                            ))}
                           </select>
                         </div>
                         <div>
-                          <label className="block text-xs font-medium text-slate-700">Text Align</label>
+                          <label className="block text-xs font-medium text-slate-700 dark:text-slate-300">Text Align</label>
                           <select
                             value={selectedField.textAlign}
                             onChange={e => updateField(selectedField.id, { textAlign: e.target.value as "left" | "center" | "right" })}
-                            className="mt-1 block w-full rounded border border-slate-300 dark:border-slate-700 px-2 py-1.5 text-sm"
+                            className="mt-1 block w-full rounded border border-slate-300 bg-white px-2 py-1.5 text-sm text-slate-900 focus:border-indigo-500 focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-white"
                           >
-                            <option value="left">Left</option>
-                            <option value="center">Center</option>
-                            <option value="right">Right</option>
+                            {["left", "center", "right"].map(a => (
+                              <option key={a} value={a}>{a.charAt(0).toUpperCase() + a.slice(1)}</option>
+                            ))}
                           </select>
                         </div>
                         <div>
-                          <label className="block text-xs font-medium text-slate-700">Min Font Size</label>
+                          <label className="block text-xs font-medium text-slate-700 dark:text-slate-300">Min Font Size</label>
                           <input
                             type="number"
                             value={selectedField.minFontSize}
                             onChange={e => updateField(selectedField.id, { minFontSize: Number(e.target.value) })}
-                            className="mt-1 block w-full rounded border border-slate-300 dark:border-slate-700 px-2 py-1.5 text-sm"
+                            className="mt-1 block w-full rounded border border-slate-300 bg-white px-2 py-1.5 text-sm text-slate-900 focus:border-indigo-500 focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-white"
                           />
                         </div>
                       </div>
-                      <label className="flex items-center gap-2 text-xs text-slate-700">
+                      <label className="flex items-center gap-2 text-xs text-slate-700 dark:text-slate-300">
                         <input
                           type="checkbox"
                           checked={selectedField.autoFontSize}
                           onChange={e => updateField(selectedField.id, { autoFontSize: e.target.checked })}
-                          className="rounded border-slate-300 dark:border-slate-700"
+                          className="rounded border-slate-300 text-indigo-600 focus:ring-indigo-500 dark:border-slate-700 dark:bg-slate-800"
                         />
                         Auto font sizing
                       </label>
@@ -519,12 +455,12 @@ export default function NewTemplatePage() {
                   )}
 
                   {selectedField.fieldType === "image" && (
-                    <label className="flex items-center gap-2 text-xs text-slate-700">
+                    <label className="flex items-center gap-2 text-xs text-slate-700 dark:text-slate-300">
                       <input
                         type="checkbox"
                         checked={selectedField.isRounded}
                         onChange={e => updateField(selectedField.id, { isRounded: e.target.checked })}
-                        className="rounded border-slate-300 dark:border-slate-700"
+                        className="rounded border-slate-300 text-indigo-600 focus:ring-indigo-500 dark:border-slate-700 dark:bg-slate-800"
                       />
                       Circle crop (round photo)
                     </label>
@@ -534,32 +470,30 @@ export default function NewTemplatePage() {
             )}
           </div>
 
-          {/* Canvas */}
           <div className="lg:col-span-2">
+            <div className="mb-4 flex items-center justify-between">
+              <p className="text-xs text-slate-500 dark:text-slate-500">Drag fields to position them on the design</p>
+            </div>
             <div
               ref={canvasRef}
               onMouseMove={handleCanvasMouseMove}
               onMouseUp={handleCanvasMouseUp}
               onMouseLeave={handleCanvasMouseUp}
-              className="relative mx-auto overflow-hidden rounded-lg border-2 border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-sm dark:shadow-slate-900/50"
+              className="relative mx-auto overflow-hidden rounded-lg border-2 border-slate-200 bg-white shadow-sm dark:border-slate-700 dark:bg-slate-900"
               style={{ width: "100%", maxWidth: canvasWidth, aspectRatio: `${canvasWidth}/${canvasHeight}` }}
             >
               {baseImageUrl && (
-                <img
-                  src={baseImageUrl}
-                  alt="Design"
-                  className="h-full w-full object-contain"
-                  draggable={false}
-                />
+                // eslint-disable-next-line @next/next/no-img-element
+                <img src={baseImageUrl} alt="Design" className="h-full w-full object-contain" draggable={false} />
               )}
               {fields.map(field => (
                 <div
                   key={field.id}
                   onMouseDown={e => handleFieldMouseDown(e, field.id)}
-                  className={`absolute cursor-move rounded border-2 ${
+                  className={`absolute cursor-move rounded border-2 transition-colors ${
                     selectedFieldId === field.id
                       ? "border-indigo-500 bg-indigo-500/10"
-                      : "border-dashed border-slate-400 bg-white/30 hover:border-indigo-400"
+                      : "border-dashed border-slate-400 bg-white/30 hover:border-indigo-400 dark:border-slate-600 dark:bg-slate-900/30"
                   }`}
                   style={{
                     left: field.x,
@@ -575,20 +509,19 @@ export default function NewTemplatePage() {
                 </div>
               ))}
             </div>
-
             <div className="mt-6 flex justify-end gap-3">
               <button
                 onClick={() => setStep("design")}
-                className="rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 dark:bg-slate-800/50"
+                className="rounded-xl border border-slate-300 bg-white px-5 py-2.5 text-sm font-semibold text-slate-700 shadow-sm transition-colors hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700"
               >
                 Back
               </button>
               <button
                 onClick={saveTemplate}
                 disabled={isSaving || fields.length === 0}
-                className="rounded-lg bg-indigo-600 px-6 py-2 text-sm font-semibold text-white hover:bg-indigo-500 disabled:opacity-50"
+                className="rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 px-6 py-2.5 text-sm font-semibold text-white shadow-sm transition-all hover:from-indigo-500 hover:to-violet-500 disabled:opacity-50"
               >
-                {isSaving ? "Saving..." : "Save & Continue to Generate"}
+                {isSaving ? "Saving..." : "Save and Continue"}
               </button>
             </div>
           </div>
