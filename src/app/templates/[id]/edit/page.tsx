@@ -51,45 +51,45 @@ export default function EditTemplatePage() {
   if (isLoading) {
     return (
       <div className="flex items-center justify-center py-24">
-        <div className="h-8 w-8 animate-spin rounded-full border-4 border-slate-200 border-t-blue-600" />
+        <div className="h-8 w-8 animate-spin rounded-full border-4 border-slate-200 dark:border-slate-800 border-t-blue-600" />
       </div>
     )
   }
 
   if (!template) {
-    return <div className="py-24 text-center text-slate-600">Template not found</div>
+    return <div className="py-24 text-center text-slate-600 dark:text-slate-400">Template not found</div>
   }
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
       <div className="mb-8">
-        <h1 className="text-2xl font-bold text-slate-900">Edit Template</h1>
-        <p className="mt-1 text-sm text-slate-600">{template.name}</p>
+        <h1 className="text-2xl font-bold text-slate-900 dark:text-white">Edit Template</h1>
+        <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">{template.name}</p>
       </div>
 
       {/* Template info + fields display */}
       <div className="grid gap-8 lg:grid-cols-2">
         <div>
-          <div className="overflow-hidden rounded-lg border border-slate-200 bg-white shadow-sm">
+          <div className="overflow-hidden rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-sm dark:shadow-slate-900/50">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={template.baseImageUrl} alt={template.name} className="w-full" />
           </div>
         </div>
         <div className="space-y-4">
-          <div className="rounded-lg border border-slate-200 bg-white p-4">
-            <h3 className="font-semibold text-slate-900">Fields ({template.fields.length})</h3>
+          <div className="rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4">
+            <h3 className="font-semibold text-slate-900 dark:text-white">Fields ({template.fields.length})</h3>
             <div className="mt-3 space-y-2">
               {template.fields.map(field => (
-                <div key={field.id} className="rounded border border-slate-100 bg-slate-50 p-3 text-sm">
+                <div key={field.id} className="rounded border border-slate-100 bg-slate-50 dark:bg-slate-800/50 p-3 text-sm">
                   <div className="flex items-center justify-between">
-                    <span className="font-medium text-slate-900">{field.label}</span>
+                    <span className="font-medium text-slate-900 dark:text-white">{field.label}</span>
                     <span className={`rounded px-2 py-0.5 text-xs ${
                       field.fieldType === "text" ? "bg-indigo-100 text-indigo-700" :
                       field.fieldType === "image" ? "bg-green-100 text-green-700" :
                       "bg-purple-100 text-purple-700"
                     }`}>{field.fieldType}</span>
                   </div>
-                  <p className="mt-1 text-xs text-slate-500">
+                  <p className="mt-1 text-xs text-slate-500 dark:text-slate-500">
                     Position: ({field.x}, {field.y}) | Size: {field.width}×{field.height} | Font: {field.fontFamily} {field.fontSize}px
                   </p>
                 </div>

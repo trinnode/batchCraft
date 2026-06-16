@@ -40,13 +40,13 @@ export default function BatchDetailPage() {
   if (isLoading) {
     return (
       <div className="flex items-center justify-center py-24">
-        <div className="h-8 w-8 animate-spin rounded-full border-4 border-slate-200 border-t-blue-600" />
+        <div className="h-8 w-8 animate-spin rounded-full border-4 border-slate-200 dark:border-slate-800 border-t-blue-600" />
       </div>
     )
   }
 
   if (!batch) {
-    return <div className="py-24 text-center text-slate-600">Batch not found</div>
+    return <div className="py-24 text-center text-slate-600 dark:text-slate-400">Batch not found</div>
   }
 
   const completedFlyers = batch.flyers.filter(f => f.status === "completed")
@@ -55,8 +55,8 @@ export default function BatchDetailPage() {
   return (
     <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
       <div className="mb-8">
-        <h1 className="text-2xl font-bold text-slate-900">Batch Results</h1>
-        <div className="mt-2 flex items-center gap-4 text-sm text-slate-600">
+        <h1 className="text-2xl font-bold text-slate-900 dark:text-white">Batch Results</h1>
+        <div className="mt-2 flex items-center gap-4 text-sm text-slate-600 dark:text-slate-400">
           <span>Status: <span className={`font-medium ${
             batch.status === "completed" ? "text-green-600" :
             batch.status === "failed" ? "text-red-600" :
@@ -90,21 +90,21 @@ export default function BatchDetailPage() {
           <div
             key={flyer.id}
             onClick={() => setSelectedFlyer(flyer.id === selectedFlyer ? null : flyer.id)}
-            className={`cursor-pointer rounded-lg border bg-white p-2 shadow-sm ${
+            className={`cursor-pointer rounded-lg border bg-white p-2 shadow-sm dark:shadow-slate-900/50 ${
               flyer.status === "completed" ? "border-green-200" :
               flyer.status === "failed" ? "border-red-200" :
-              "border-slate-200"
+              "border-slate-200 dark:border-slate-800"
             }`}
           >
             {flyer.imageUrl ? (
               // eslint-disable-next-line @next/next/no-img-element
               <img src={flyer.imageUrl} alt={flyer.studentName ?? `Flyer ${flyer.rowIndex}`} className="w-full rounded" />
             ) : (
-              <div className="flex aspect-[3/4] items-center justify-center rounded bg-slate-100 text-sm text-slate-500">
+              <div className="flex aspect-[3/4] items-center justify-center rounded bg-slate-100 dark:bg-slate-800 text-sm text-slate-500 dark:text-slate-500">
                 {flyer.status === "pending" ? "Queued" : flyer.status === "failed" ? "Failed" : ""}
               </div>
             )}
-            <p className="mt-1 truncate text-xs font-medium text-slate-900">{flyer.studentName ?? `Row ${flyer.rowIndex + 1}`}</p>
+            <p className="mt-1 truncate text-xs font-medium text-slate-900 dark:text-white">{flyer.studentName ?? `Row ${flyer.rowIndex + 1}`}</p>
             {flyer.imageUrl && (
               <a
                 href={flyer.imageUrl}
