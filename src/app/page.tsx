@@ -6,6 +6,14 @@ export default function Home() {
       {/* ── Hero ── */}
       <section className="relative w-full overflow-hidden">
         <div className="absolute inset-0 bg-gradient-to-br from-indigo-600 via-indigo-700 to-violet-800 dark:from-indigo-950 dark:via-violet-950 dark:to-slate-950" />
+        <div className="absolute inset-0 bg-gradient-to-tr from-amber-500/10 via-transparent to-fuchsia-500/10" />
+        <div
+          className="absolute inset-0 opacity-20"
+          style={{
+            backgroundImage:
+              "radial-gradient(circle at 25% 25%, rgba(255,255,255,0.1) 0%, transparent 50%), radial-gradient(circle at 75% 75%, rgba(255,255,255,0.08) 0%, transparent 50%)",
+          }}
+        />
         <div
           className="absolute inset-0 opacity-30"
           style={{
@@ -21,7 +29,7 @@ export default function Home() {
             </div>
             <h1 className="text-4xl font-bold tracking-tight text-white sm:text-5xl lg:text-6xl">
               Batch generate personalized
-              <span className="block text-amber-400">flyers for your campus</span>
+              <span className="block bg-gradient-to-r from-amber-300 via-amber-400 to-orange-400 bg-clip-text text-transparent">flyers for your campus</span>
             </h1>
             <p className="mx-auto mt-6 max-w-2xl text-lg leading-8 text-white/80">
               Stop editing one flyer at a time. Upload your design once, import your student data, and
@@ -51,12 +59,14 @@ export default function Home() {
       </section>
 
       {/* ── Stats ── */}
-      <section className="w-full bg-white dark:bg-slate-900">
-        <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
+      <section className="relative w-full overflow-hidden bg-gradient-to-br from-indigo-50 via-white to-violet-50 dark:from-indigo-950/30 dark:via-slate-950 dark:to-violet-950/30">
+        <div className="absolute inset-0 bg-gradient-to-r from-transparent via-amber-400/5 to-transparent" />
+        <div className="relative mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
           <div className="grid grid-cols-2 gap-8 md:grid-cols-4">
             {stats.map(s => (
-              <div key={s.label} className="text-center">
-                <div className="text-3xl font-bold text-indigo-600 dark:text-indigo-400">{s.value}</div>
+              <div key={s.label} className="group relative text-center">
+                <div className="absolute inset-x-0 -top-4 mx-auto h-8 w-8 scale-0 rounded-full bg-gradient-to-br from-indigo-400/20 to-violet-400/20 transition-transform group-hover:scale-150" />
+                <div className="relative text-3xl font-bold text-indigo-600 dark:text-indigo-400">{s.value}</div>
                 <div className="mt-1 text-sm text-slate-600 dark:text-slate-400">{s.label}</div>
               </div>
             ))}
@@ -64,9 +74,14 @@ export default function Home() {
         </div>
       </section>
 
+      {/* ── Angled divider ── */}
+      <div className="h-16 w-full bg-gradient-to-br from-indigo-50 via-white to-violet-50 dark:from-indigo-950/30 dark:via-slate-950 dark:to-violet-950/30" />
+
       {/* ── How it works ── */}
-      <section className="w-full bg-slate-50 dark:bg-slate-900/50 py-24">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <section className="relative w-full overflow-hidden bg-slate-50 dark:bg-slate-900/50">
+        <div className="absolute -left-32 -top-32 h-64 w-64 rounded-full bg-gradient-to-br from-indigo-200/30 to-violet-200/30 blur-3xl dark:from-indigo-800/20 dark:to-violet-800/20" />
+        <div className="absolute -bottom-32 -right-32 h-64 w-64 rounded-full bg-gradient-to-br from-amber-200/20 to-orange-200/20 blur-3xl dark:from-amber-800/10 dark:to-orange-800/10" />
+        <div className="relative mx-auto max-w-7xl px-4 py-24 sm:px-6 lg:px-8">
           <div className="mx-auto max-w-2xl text-center">
             <h2 className="text-3xl font-bold tracking-tight text-slate-900 dark:text-white sm:text-4xl">
               Here is how it works
@@ -77,8 +92,9 @@ export default function Home() {
           </div>
           <div className="mt-16 grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
             {steps.map((step, i) => (
-              <div key={step.title} className="relative">
-                <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-indigo-500 to-violet-500 text-lg font-bold text-white shadow-lg shadow-indigo-200 dark:shadow-indigo-900/30">
+              <div key={step.title} className="group relative">
+                <div className="absolute -inset-2 rounded-3xl bg-gradient-to-br from-indigo-400/0 to-violet-400/0 opacity-0 transition-all duration-300 group-hover:from-indigo-400/10 group-hover:to-violet-400/10 group-hover:opacity-100" />
+                <div className="relative flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-indigo-500 to-violet-500 text-lg font-bold text-white shadow-lg shadow-indigo-200/50 dark:shadow-indigo-900/30">
                   {i + 1}
                 </div>
                 <h3 className="mt-6 text-lg font-semibold text-slate-900 dark:text-white">{step.title}</h3>
@@ -90,8 +106,9 @@ export default function Home() {
       </section>
 
       {/* ── Use cases ── */}
-      <section className="w-full bg-white dark:bg-slate-900 py-24">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <section className="relative w-full overflow-hidden bg-white dark:bg-slate-900">
+        <div className="absolute -right-32 top-1/3 h-96 w-96 rounded-full bg-gradient-to-bl from-violet-200/20 to-fuchsia-200/20 blur-3xl dark:from-violet-800/10 dark:to-fuchsia-800/10" />
+        <div className="relative mx-auto max-w-7xl px-4 py-24 sm:px-6 lg:px-8">
           <div className="mx-auto max-w-2xl text-center">
             <h2 className="text-3xl font-bold tracking-tight text-slate-900 dark:text-white sm:text-4xl">
               Built for real campus programs
@@ -105,13 +122,14 @@ export default function Home() {
             {useCases.map(item => (
               <div
                 key={item.title}
-                className="rounded-2xl border border-slate-200 bg-slate-50/50 p-6 transition-colors hover:border-indigo-200 hover:bg-indigo-50/30 dark:border-slate-800 dark:bg-slate-800/50 dark:hover:border-indigo-700 dark:hover:bg-indigo-950/30"
+                className="group relative rounded-2xl border border-slate-200 bg-slate-50/50 p-6 transition-all hover:border-indigo-200 hover:shadow-lg hover:shadow-indigo-200/20 dark:border-slate-800 dark:bg-slate-800/50 dark:hover:border-indigo-700 dark:hover:shadow-indigo-900/20"
               >
-                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-500 to-violet-500 text-lg text-white shadow-sm">
+                <div className="absolute inset-0 rounded-2xl bg-gradient-to-br from-indigo-400/0 to-violet-400/0 opacity-0 transition-opacity duration-300 group-hover:opacity-100 group-hover:from-indigo-400/5 group-hover:to-violet-400/5" />
+                <div className="relative flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-500 to-violet-500 text-lg text-white shadow-sm">
                   {item.icon}
                 </div>
-                <h3 className="mt-4 font-semibold text-slate-900 dark:text-white">{item.title}</h3>
-                <p className="mt-2 text-sm text-slate-600 dark:text-slate-400">{item.description}</p>
+                <h3 className="relative mt-4 font-semibold text-slate-900 dark:text-white">{item.title}</h3>
+                <p className="relative mt-2 text-sm text-slate-600 dark:text-slate-400">{item.description}</p>
               </div>
             ))}
           </div>
@@ -119,8 +137,9 @@ export default function Home() {
       </section>
 
       {/* ── Features ── */}
-      <section className="w-full bg-slate-50 dark:bg-slate-900/50 py-24">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <section className="relative w-full overflow-hidden bg-gradient-to-br from-indigo-50/50 via-slate-50 to-violet-50/50 dark:from-indigo-950/20 dark:via-slate-900/30 dark:to-violet-950/20">
+        <div className="absolute -left-32 top-1/2 h-72 w-72 rounded-full bg-gradient-to-tr from-indigo-200/30 to-sky-200/20 blur-3xl dark:from-indigo-800/15 dark:to-sky-800/10" />
+        <div className="relative mx-auto max-w-7xl px-4 py-24 sm:px-6 lg:px-8">
           <div className="mx-auto max-w-2xl text-center">
             <h2 className="text-3xl font-bold tracking-tight text-slate-900 dark:text-white sm:text-4xl">
               What you get
@@ -133,9 +152,9 @@ export default function Home() {
             {features.map(f => (
               <div
                 key={f.title}
-                className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900"
+                className="group rounded-2xl border border-slate-200 bg-white p-6 shadow-sm transition-all hover:border-violet-200 hover:shadow-lg hover:shadow-violet-200/20 dark:border-slate-800 dark:bg-slate-900 dark:hover:border-violet-700 dark:hover:shadow-violet-900/20"
               >
-                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-500 to-violet-500 text-lg text-white shadow-sm">
+                <div className="relative flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-500 to-violet-500 text-lg text-white shadow-sm transition-transform group-hover:scale-110">
                   {f.icon}
                 </div>
                 <h3 className="mt-4 font-semibold text-slate-900 dark:text-white">{f.title}</h3>
@@ -147,8 +166,9 @@ export default function Home() {
       </section>
 
       {/* ── Testimonials ── */}
-      <section className="w-full bg-white dark:bg-slate-900 py-24">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <section className="relative w-full overflow-hidden bg-white dark:bg-slate-900">
+        <div className="absolute -left-32 -bottom-32 h-64 w-64 rounded-full bg-gradient-to-br from-amber-200/20 to-orange-200/20 blur-3xl dark:from-amber-800/10 dark:to-orange-800/10" />
+        <div className="relative mx-auto max-w-7xl px-4 py-24 sm:px-6 lg:px-8">
           <div className="mx-auto max-w-2xl text-center">
             <h2 className="text-3xl font-bold tracking-tight text-slate-900 dark:text-white sm:text-4xl">
               What people are saying
@@ -158,7 +178,7 @@ export default function Home() {
             {testimonials.map(t => (
               <div
                 key={t.name}
-                className="rounded-2xl border border-slate-200 bg-slate-50/50 p-6 dark:border-slate-800 dark:bg-slate-800/50"
+                className="group rounded-2xl border border-slate-200 bg-slate-50/50 p-6 transition-all hover:border-amber-200 hover:shadow-lg hover:shadow-amber-200/10 dark:border-slate-800 dark:bg-slate-800/50 dark:hover:border-amber-700 dark:hover:shadow-amber-900/10"
               >
                 <div className="flex items-center gap-1 text-amber-400">
                   {"★".repeat(t.stars)}
@@ -176,6 +196,40 @@ export default function Home() {
                 </div>
               </div>
             ))}
+          </div>
+        </div>
+      </section>
+
+      {/* ── CTA ── */}
+      <section className="relative w-full overflow-hidden">
+        <div className="absolute inset-0 bg-gradient-to-br from-indigo-600 via-indigo-700 to-violet-800 dark:from-indigo-950 dark:via-violet-950 dark:to-slate-950" />
+        <div className="absolute inset-0 bg-gradient-to-tl from-amber-500/10 via-transparent to-fuchsia-500/10" />
+        <div
+          className="absolute inset-0 opacity-20"
+          style={{
+            backgroundImage:
+              "radial-gradient(circle at 80% 20%, rgba(255,255,255,0.12) 0%, transparent 50%), radial-gradient(circle at 20% 80%, rgba(255,255,255,0.06) 0%, transparent 50%)",
+          }}
+        />
+        <div className="relative mx-auto max-w-7xl px-4 py-24 sm:px-6 lg:px-8">
+          <div className="mx-auto max-w-2xl text-center">
+            <h2 className="text-3xl font-bold tracking-tight text-white sm:text-4xl">
+              Ready to batch your flyers?
+            </h2>
+            <p className="mx-auto mt-4 max-w-xl text-lg text-white/80">
+              Create your first template in minutes. No design skills needed.
+            </p>
+            <div className="mt-10 flex flex-col items-center justify-center gap-4 sm:flex-row">
+              <Link
+                href="/templates/new"
+                className="inline-flex items-center gap-2 rounded-xl bg-white px-8 py-3.5 text-base font-semibold text-indigo-700 shadow-lg transition-all hover:bg-amber-400 hover:text-slate-900"
+              >
+                Get started free
+                <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 7l5 5m0 0l-5 5m5-5H6" />
+                </svg>
+              </Link>
+            </div>
           </div>
         </div>
       </section>
